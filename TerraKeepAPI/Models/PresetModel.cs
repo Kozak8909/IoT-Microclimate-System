@@ -1,13 +1,12 @@
-using TerraKeepAPI.PresetTypes;
+using TerraKeepAPI.Types;
 
 namespace TerraKeepAPI.Models
 {
-    public class PresetModel(Guid id, Guid userId, string name, Conditions targetConditions, DateTimeOffset createdAt)
+    public class PresetModel(Guid id, Guid? userId, string name, PresetConditions conditions)
     {
         public Guid Id { get; set; } = id;
-        public Guid UserId { get; set; } = userId;
+        public Guid? UserId { get; set; } = userId;
         public string Name { get; set; } = name;
-        public Conditions TargetConditions { get; set; } = targetConditions;
-        public DateTimeOffset CreatedAt { get; set; } = createdAt;
+        public PresetConditions Conditions { get; set; } = conditions;
     }
 }

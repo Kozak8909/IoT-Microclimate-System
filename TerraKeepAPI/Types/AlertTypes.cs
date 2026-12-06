@@ -1,4 +1,4 @@
-namespace TerraKeepAPI.AlertTypes
+namespace TerraKeepAPI.Types
 {
     public enum AlertType
     {

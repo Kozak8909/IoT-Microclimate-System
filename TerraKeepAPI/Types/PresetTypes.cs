@@ -1,17 +1,24 @@
-namespace TerraKeepAPI.PresetTypes
+namespace TerraKeepAPI.Types
 {
-    public sealed record Conditions
+    public sealed record PresetConditions
     {
         public TimeOnly DayStart { get; init; }
         public TimeOnly NightStart { get; init; }
-        public string TimeZone { get; init; }
-        public PhaseTarget DayTarget { get; init; }
-        public PhaseTarget NightTarget { get; init; }
+        public required string TimeZone { get; init; }
+        public required PhaseTarget DayTarget { get; init; }
+        public required PhaseTarget NightTarget { get; init; }
+        public required SafetyLimits SafetyLimits { get; init; }
+
         public PhaseTarget GetPhaseTarget(DateTimeOffset now)
         {
             var zone = TimeZoneInfo.FindSystemTimeZoneById(TimeZone);
             var localTime = TimeZoneInfo.ConvertTime(now, zone);
-            return localTime.TimeOfDay < NightStart && localTime.TimeOfDay > DayStart ? DayTarget : NightTarget;
+            var currentTime = TimeOnly.FromDateTime(localTime.DateTime);
+            var isDay = DayStart <= NightStart
+                ? currentTime >= DayStart && currentTime < NightStart
+                : currentTime >= DayStart || currentTime < NightStart;
+
+            return isDay ? DayTarget : NightTarget;
         }
     }
 
@@ -22,5 +29,12 @@ namespace TerraKeepAPI.PresetTypes
         public double MinHumidityPct { get; init; }
         public double MaxHumidityPct { get; init; }
         public bool UvLampOn { get; init; }
+    }
+
+    public sealed record SafetyLimits
+    {
+        public double MinTempC { get; init; }
+        public double MaxTempC { get; init; }
+        public int MaxOverrideDurationSeconds { get; init; }
     }
 }
