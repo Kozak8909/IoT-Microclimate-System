@@ -12,6 +12,8 @@ namespace TerraKeepAPI.Models
         DateTimeOffset? lastSeenAt,
         TelemetrySnapshot? latestTelemetry)
     {
+        private HabitatModel() : this(Guid.Empty, Guid.Empty, null, string.Empty, string.Empty, ConnectionStatus.Offline, null, null) { }
+
         public Guid Id { get; set; } = id;
         public Guid UserId { get; set; } = userId;
         public Guid? ActivePresetId { get; set; } = activePresetId;
