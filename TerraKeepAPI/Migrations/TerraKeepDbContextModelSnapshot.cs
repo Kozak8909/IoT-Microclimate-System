@@ -16,13 +16,13 @@ partial class TerraKeepDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261207154021_AddedAuth";
+    public override string LastMigrationId => "20261211112822_ChangedDeviceLogAndPresetConditions";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -102,17 +102,23 @@ partial class TerraKeepDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(20)
                     .HasColumnType("character varying(20)");
 
+                b.Property<string>("Source")
+                    .IsRequired()
+                    .HasColumnType("text");
+
                 b.Property<DateTimeOffset>("Timestamp")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("timestamp with time zone")
                     .HasDefaultValueSql("NOW()");
 
-                b.Property<Guid>("UserId")
+                b.Property<Guid?>("UserId")
                     .HasColumnType("uuid");
 
                 b.HasKey("Id");
 
                 b.HasIndex("HabitatId");
+
+                b.HasIndex("Source");
 
                 b.HasIndex("Timestamp");
 
@@ -246,17 +252,9 @@ partial class TerraKeepDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(30)
                     .HasColumnType("character varying(30)");
 
-                b.Property<string>("Username")
-                    .IsRequired()
-                    .HasMaxLength(100)
-                    .HasColumnType("character varying(100)");
-
                 b.HasKey("Id");
 
                 b.HasIndex("Email")
-                    .IsUnique();
-
-                b.HasIndex("Username")
                     .IsUnique();
 
                 b.ToTable("Users");
@@ -282,8 +280,7 @@ partial class TerraKeepDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("TerraKeepAPI.Models.UserModel", null)
                     .WithMany()
                     .HasForeignKey("UserId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
         modelBuilder.Entity("TerraKeepAPI.Models.HabitatModel", b =>
@@ -306,15 +303,13 @@ partial class TerraKeepDbContextModelSnapshot : ModelSnapshot
 
                         b1.Property<double>("HumidityPct");
 
-                        b1.Property<double>("LightLux");
+                        b1.Property<DateTimeOffset>("RecordedAt");
 
                         b1.Property<double>("SubstrateMoisturePct");
 
-                        b1.Property<double>("TemperatureC");
+                        b1.Property<double>("TempC");
 
-                        b1.Property<DateTimeOffset>("Timestamp");
-
-                        b1.Property<double>("UvIndex");
+                        b1.Property<double>("UvbIndex");
 
                         b1.Property<double>("WaterLevelPct");
 
@@ -333,20 +328,69 @@ partial class TerraKeepDbContextModelSnapshot : ModelSnapshot
                             {
                                 b2.Property<Guid>("TelemetrySnapshotHabitatModelId");
 
-                                b2.Property<bool>("HeaterOn");
-
-                                b2.Property<bool>("MisterOn");
-
-                                b2.Property<bool>("UvLampOn");
-
-                                b2.Property<bool>("VentilationOn");
-
                                 b2.HasKey("TelemetrySnapshotHabitatModelId");
 
                                 b2.ToTable("Habitats");
 
                                 b2.WithOwner()
                                     .HasForeignKey("TelemetrySnapshotHabitatModelId");
+
+                                b2.OwnsOne("TerraKeepAPI.Types.ActuatorState", "ExhaustFan", b3 =>
+                                    {
+                                        b3.Property<Guid>("ActuatorStatesTelemetrySnapshotHabitatModelId");
+
+                                        b3.Property<bool>("IsManualOverride");
+
+                                        b3.Property<bool>("IsOn");
+
+                                        b3.HasKey("ActuatorStatesTelemetrySnapshotHabitatModelId");
+
+                                        b3.ToTable("Habitats");
+
+                                        b3.WithOwner()
+                                            .HasForeignKey("ActuatorStatesTelemetrySnapshotHabitatModelId");
+                                    });
+
+                                b2.OwnsOne("TerraKeepAPI.Types.ActuatorState", "MistNozzle", b3 =>
+                                    {
+                                        b3.Property<Guid>("ActuatorStatesTelemetrySnapshotHabitatModelId");
+
+                                        b3.Property<bool>("IsManualOverride");
+
+                                        b3.Property<bool>("IsOn");
+
+                                        b3.HasKey("ActuatorStatesTelemetrySnapshotHabitatModelId");
+
+                                        b3.ToTable("Habitats");
+
+                                        b3.WithOwner()
+                                            .HasForeignKey("ActuatorStatesTelemetrySnapshotHabitatModelId");
+                                    });
+
+                                b2.OwnsOne("TerraKeepAPI.Types.ActuatorState", "UvbLamp", b3 =>
+                                    {
+                                        b3.Property<Guid>("ActuatorStatesTelemetrySnapshotHabitatModelId");
+
+                                        b3.Property<bool>("IsManualOverride");
+
+                                        b3.Property<bool>("IsOn");
+
+                                        b3.HasKey("ActuatorStatesTelemetrySnapshotHabitatModelId");
+
+                                        b3.ToTable("Habitats");
+
+                                        b3.WithOwner()
+                                            .HasForeignKey("ActuatorStatesTelemetrySnapshotHabitatModelId");
+                                    });
+
+                                b2.Navigation("ExhaustFan")
+                                    .IsRequired();
+
+                                b2.Navigation("MistNozzle")
+                                    .IsRequired();
+
+                                b2.Navigation("UvbLamp")
+                                    .IsRequired();
                             });
 
                         b1.Navigation("Actuators")
