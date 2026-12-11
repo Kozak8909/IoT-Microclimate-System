@@ -7,7 +7,7 @@ namespace TerraKeepAPI.DTOs;
 public sealed record DeviceCommandLogDto(
     Guid Id,
     Guid HabitatId,
-    Guid UserId,
+    Guid? UserId,
     string CommandName,
     string Payload,
     CommandStatus ReturnedStatus,

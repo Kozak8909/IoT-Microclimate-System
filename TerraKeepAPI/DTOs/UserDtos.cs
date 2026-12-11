@@ -5,19 +5,16 @@ namespace TerraKeepAPI.DTOs;
 
 public sealed record UserDto(
     Guid Id,
-    string Username,
+    string Email,
     string? Organization,
     DateTimeOffset CreatedAt)
 {
     public static UserDto FromModel(UserModel model) =>
-        new(model.Id, model.Username, model.Organization, model.CreatedAt);
+        new(model.Id, model.Email, model.Organization, model.CreatedAt);
 }
 
 public sealed record CreateUserDto
 {
-    [Required, MaxLength(100)]
-    public required string Username { get; init; }
-
     [Required, EmailAddress]
     public required string Email { get; init; }
 
@@ -34,7 +31,7 @@ public sealed record CreateUserDto
 public sealed record LoginUserDto
 {
     [Required]
-    public required string Username { get; init; }
+    public required string Email { get; init; }
 
     [Required]
     public required string Password { get; init; }
@@ -42,8 +39,8 @@ public sealed record LoginUserDto
 
 public sealed record UpdateUserDto
 {
-    [MaxLength(100)]
-    public string? Username { get; init; }
+    [EmailAddress]
+    public string? Email { get; init; }
 
     [MinLength(8)]
     public string? Password { get; init; }

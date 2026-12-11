@@ -19,17 +19,11 @@ namespace TerraKeepAPI.Services
     {
         public async Task<AuthResponseDto> RegisterAsync(CreateUserDto createUserDto)
         {
-            var username = createUserDto.Username.Trim();
             var email = createUserDto.Email.Trim().ToLowerInvariant();
             var phone = createUserDto.PhoneNumber.Trim();
             var organization = string.IsNullOrWhiteSpace(createUserDto.Organization)
                 ? null
                 : createUserDto.Organization.Trim();
-
-            if (await context.Users.AnyAsync(u => u.Username == username))
-            {
-                throw new InvalidOperationException($"Username '{username}' is already taken.");
-            }
 
             if (await context.Users.AnyAsync(u => u.Email == email))
             {
@@ -38,7 +32,6 @@ namespace TerraKeepAPI.Services
 
             var user = new UserModel(
                 Guid.NewGuid(),
-                username,
                 email,
                 phone,
                 string.Empty,
@@ -53,17 +46,17 @@ namespace TerraKeepAPI.Services
 
         public async Task<AuthResponseDto> LoginAsync(LoginUserDto loginUserDto)
         {
-            var username = loginUserDto.Username.Trim();
-            var user = await context.Users.FirstOrDefaultAsync(u => u.Username == username);
+            var email = loginUserDto.Email.Trim().ToLowerInvariant();
+            var user = await context.Users.FirstOrDefaultAsync(u => u.Email == email);
             if (user is null)
             {
-                throw new UnauthorizedAccessException("Invalid username or password.");
+                throw new UnauthorizedAccessException("Invalid email or password.");
             }
 
             var verification = passwordHasher.VerifyHashedPassword(user, user.PasswordHash, loginUserDto.Password);
             if (verification == PasswordVerificationResult.Failed)
             {
-                throw new UnauthorizedAccessException("Invalid username or password.");
+                throw new UnauthorizedAccessException("Invalid email or password.");
             }
 
             if (verification == PasswordVerificationResult.SuccessRehashNeeded)
@@ -157,7 +150,7 @@ namespace TerraKeepAPI.Services
             {
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Name, user.Username),
+                new Claim(ClaimTypes.Name, user.Email),
                 new Claim(JwtRegisteredClaimNames.Email, user.Email),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };

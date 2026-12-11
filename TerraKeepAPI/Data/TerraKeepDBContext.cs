@@ -37,14 +37,12 @@ namespace TerraKeepAPI.Data
                 entity.ToTable("Users");
                 entity.HasKey(u => u.Id);
                 entity.Property(u => u.Id).HasDefaultValueSql("gen_random_uuid()");
-                entity.Property(u => u.Username).IsRequired().HasMaxLength(100);
                 entity.Property(u => u.Email).IsRequired().HasMaxLength(255);
                 entity.Property(u => u.Phone).HasMaxLength(30);
                 entity.Property(u => u.PasswordHash).IsRequired();
                 entity.Property(u => u.Organization).HasMaxLength(150);
                 entity.Property(u => u.CreatedAt).IsRequired().HasDefaultValueSql("NOW()");
 
-                entity.HasIndex(u => u.Username).IsUnique();
                 entity.HasIndex(u => u.Email).IsUnique();
             });
 
@@ -104,7 +102,12 @@ namespace TerraKeepAPI.Data
                 entity.OwnsOne(h => h.LatestTelemetry, lastTelemetry =>
                 {
                     lastTelemetry.ToJson();
-                    lastTelemetry.OwnsOne(t => t.Actuators);
+                    lastTelemetry.OwnsOne(t => t.Actuators, actuators =>
+                    {
+                        actuators.OwnsOne(a => a.MistNozzle);
+                        actuators.OwnsOne(a => a.UvbLamp);
+                        actuators.OwnsOne(a => a.ExhaustFan);
+                    });
                 });
             });
 
@@ -138,6 +141,7 @@ namespace TerraKeepAPI.Data
                 entity.Property(c => c.Id).HasDefaultValueSql("gen_random_uuid()");
                 entity.HasIndex(c => c.HabitatId);
                 entity.HasIndex(c => c.Timestamp);
+                entity.HasIndex(c => c.Source);
 
                 entity.HasOne<HabitatModel>()
                       .WithMany()

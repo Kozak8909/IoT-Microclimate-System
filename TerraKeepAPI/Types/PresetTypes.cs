@@ -31,6 +31,15 @@ namespace TerraKeepAPI.Types
         public bool UvLampOn { get; init; }
     }
 
+    public sealed record MistingSettings
+    {
+        public double PulseDurationSecs { get; init; }
+        public bool AutoBelowTargetEnabled { get; init; }
+        public bool ScheduledEnabled { get; init; }
+        public double ScheduledIntervalHours { get; init; }
+        public double CooldownMinutes { get; init; }
+    }
+
     public sealed record SafetyLimits
     {
         public double MinTempC { get; init; }
