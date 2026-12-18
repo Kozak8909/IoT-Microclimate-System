@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TerraKeepAPI")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b12b7793d74fd5b44dd59d360db62dc0f16f8b36")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7405634ba8951674ff217f7ba82895797bd9366f")]
 [assembly: System.Reflection.AssemblyProductAttribute("TerraKeepAPI")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TerraKeepAPI")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
